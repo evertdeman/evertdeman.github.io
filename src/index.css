@@ -1,0 +1,99 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Design tokens. Utilities like bg-bg, text-muted, border-line read these. */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-hi: var(--surface-hi);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-dim: var(--dim);
+  --color-art: var(--art);
+  --color-accent: var(--accent);
+
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, monospace;
+  --font-display: "Space Grotesk Variable", "Inter Variable", ui-sans-serif, sans-serif;
+}
+
+/* Light theme */
+:root {
+  color-scheme: light;
+  --bg: #f4f3ef;
+  --surface: #f9f8f5;
+  --surface-hi: #ffffff;
+  --line: #d8d6ce;
+  --fg: #121214;
+  --muted: #55555c;
+  --dim: #8a8880;
+  --art: #b9b7ae;
+  --accent: #58649e;
+
+  /* ASCII canvas levels: faint → bright, then accent */
+  --ascii-0: #e0ded7;
+  --ascii-1: #cac8bf;
+  --ascii-2: #a3a198;
+  --ascii-3: #5f5e59;
+  --ascii-4: var(--accent);
+}
+
+/* Dark theme (default) */
+.dark {
+  color-scheme: dark;
+  --bg: #0a0a0b;
+  --surface: #111113;
+  --surface-hi: #16161a;
+  --line: #2a2a2f;
+  --fg: #ededef;
+  --muted: #9c9ca4;
+  --dim: #6a6a72;
+  --art: #3e3e45;
+  --accent: #8ea2ff;
+
+  --ascii-0: #232327;
+  --ascii-1: #37373d;
+  --ascii-2: #5e5e66;
+  --ascii-3: #b4b4bc;
+}
+
+html {
+  background: var(--bg);
+  color: var(--fg);
+  scroll-behavior: smooth;
+  scroll-snap-type: y proximity;
+  transition: background-color 0.4s ease, color 0.4s ease;
+}
+
+/* Hard snapping only where every section fits the screen. */
+@media (min-width: 768px) and (min-height: 640px) {
+  html {
+    scroll-snap-type: y mandatory;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
