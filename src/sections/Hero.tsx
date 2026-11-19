@@ -17,12 +17,11 @@ export function Hero() {
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-[45%] bg-linear-to-t from-bg from-35% to-transparent" />
 
       <div className="absolute inset-x-6 bottom-10 flex flex-col justify-between gap-8 md:inset-x-14 md:bottom-12 md:flex-row md:items-end">
-        <div className="flex max-w-[620px] flex-col gap-4">
-          <p className="m-0 font-mono text-xs tracking-wider text-muted">00 / hello</p>
-          <h1 id="hero-title" className="m-0 font-display text-[clamp(40px,6vw,56px)] leading-none font-medium tracking-[-0.035em]">
+        <div className="flex flex-col gap-5">
+          <h1 id="hero-title" className="m-0 font-display text-[clamp(56px,9vw,112px)] leading-[0.92] font-light tracking-[-0.025em]">
             {site.greeting}
           </h1>
-          <p className="m-0 text-[17px] leading-relaxed text-muted md:text-[19px]">{site.intro}</p>
+          <p className="m-0 max-w-[620px] text-[17px] leading-relaxed text-muted md:text-[19px]">{site.intro}</p>
         </div>
         <div className="flex flex-col items-start gap-2.5 font-mono text-xs text-muted md:items-end">
           <span className="hidden md:inline">{HINTS[site.heroScene]}</span>

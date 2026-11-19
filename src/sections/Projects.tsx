@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { AsciiThumb } from '../components/AsciiThumb'
-import { SectionLabel } from '../components/SectionLabel'
 import { contact, projects } from '../content'
 
 export function Projects() {
@@ -12,12 +11,9 @@ export function Projects() {
       className="flex min-h-dvh snap-start flex-col gap-11 px-6 pt-28 pb-12 md:pr-30 md:pl-14 md:pt-32"
     >
       <div className="flex flex-wrap items-end justify-between gap-6">
-        <div className="flex flex-col gap-4">
-          <SectionLabel>02 / selected work</SectionLabel>
-          <h2 id="projects-title" className="m-0 font-display text-[clamp(44px,6vw,64px)] leading-none font-medium tracking-[-0.04em]">
-            Projects
-          </h2>
-        </div>
+        <h2 id="projects-title" className="m-0 font-display text-[clamp(44px,6vw,64px)] leading-none font-light tracking-[-0.02em]">
+          Projects
+        </h2>
         <a
           href={contact.github}
           target="_blank"
@@ -43,7 +39,7 @@ export function Projects() {
               <AsciiThumb index={i} active={on} />
               <div className="flex items-baseline gap-3">
                 <span className="font-mono text-xs text-accent">{String(i + 1).padStart(2, '0')}</span>
-                <h3 className="m-0 font-display text-[22px] font-medium tracking-[-0.02em]">{p.name}</h3>
+                <h3 className="m-0 text-[22px] font-medium tracking-[-0.02em]">{p.name}</h3>
               </div>
               <p className="m-0 text-sm leading-relaxed text-muted">{p.description}</p>
               <div className="mt-auto flex items-center justify-between gap-3">

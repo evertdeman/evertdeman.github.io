@@ -10,8 +10,7 @@ export function CV() {
       className="grid min-h-dvh snap-start grid-cols-1 gap-14 px-6 pt-28 pb-12 md:pr-30 md:pl-14 md:pt-32 lg:grid-cols-[400px_minmax(0,1fr)] lg:gap-28"
     >
       <div className="flex flex-col gap-6">
-        <SectionLabel>01 / curriculum vitae</SectionLabel>
-        <h2 id="cv-title" className="m-0 font-display text-[clamp(44px,6vw,64px)] leading-none font-medium tracking-[-0.04em]">
+        <h2 id="cv-title" className="m-0 font-display text-[clamp(44px,6vw,64px)] leading-none font-light tracking-[-0.02em]">
           Experience
         </h2>
         <p className="m-0 text-[17px] leading-relaxed text-muted">{cv.summary}</p>
@@ -46,7 +45,7 @@ export function CV() {
               <span className="mt-1.5 block w-px grow bg-line" />
             </div>
             <div className="flex flex-col gap-1.5 pb-9">
-              <h3 className="m-0 font-display text-2xl font-medium tracking-[-0.02em]">{job.role}</h3>
+              <h3 className="m-0 text-2xl font-medium tracking-[-0.02em]">{job.role}</h3>
               <p className="m-0 font-mono text-[13px] text-muted">{job.org}</p>
               <p className="mt-1.5 mb-0 max-w-[620px] text-[15px] leading-relaxed text-muted">{job.description}</p>
             </div>

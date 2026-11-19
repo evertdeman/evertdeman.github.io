@@ -19,11 +19,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-      - run: npm ci
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
       - name: Work out the base path
         run: |
           REPO="${{ github.event.repository.name }}"
@@ -32,7 +33,7 @@ jobs:
           else
             echo "BASE_PATH=/$REPO/" >> "$GITHUB_ENV"
           fi
-      - run: npm run build
+      - run: pnpm build
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

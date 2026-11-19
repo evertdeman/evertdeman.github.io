@@ -7,10 +7,10 @@ Built with React, TypeScript, Vite and Tailwind CSS v4. No UI library, no runtim
 ## Run it
 
 ```bash
-npm install
-npm run dev       # http://localhost:5173
-npm run build     # type-check + production build into dist/
-npm run preview   # serve the build locally
+pnpm install
+pnpm dev          # http://localhost:5173
+pnpm build        # type-check + production build into dist/
+pnpm preview      # serve the build locally
 ```
 
 ## Make it yours
