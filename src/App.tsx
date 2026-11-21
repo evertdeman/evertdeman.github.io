@@ -4,6 +4,7 @@ import { useActiveSection } from './lib/sections'
 import { Contact } from './sections/Contact'
 import { CV } from './sections/CV'
 import { Hero } from './sections/Hero'
+import { Photos } from './sections/Photos'
 import { Projects } from './sections/Projects'
 
 export default function App() {
@@ -22,6 +23,7 @@ export default function App() {
         <Hero />
         <CV />
         <Projects />
+        <Photos />
         <Contact />
       </main>
     </>

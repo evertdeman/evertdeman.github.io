@@ -1,14 +1,6 @@
 import { AsciiCanvas } from '../components/AsciiCanvas'
 import { site } from '../content'
 
-const HINTS = {
-  flow: 'move to pull · click to clear',
-  topo: 'move to raise the ground · click to clear',
-  orb: 'move to steer the light · click to clear',
-  terrain: 'move to pull the grid · click to clear',
-  wave: 'move to pull the swell · click to clear',
-} as const
-
 export function Hero() {
   return (
     <section
@@ -33,6 +25,15 @@ export function Hero() {
 
       <div className="absolute inset-x-6 bottom-10 flex flex-col justify-between gap-8 md:inset-x-14 md:bottom-12 md:flex-row md:items-end">
         <div className="flex flex-col gap-5">
+          {site.availability && (
+            <p className="m-0 inline-flex items-center gap-2.5 self-start rounded-full border border-line bg-bg px-3.5 py-2 font-mono text-[13px] text-fg">
+              <span
+                aria-hidden="true"
+                className="size-2 rounded-full bg-emerald-500 shadow-[0_0_0_4px_rgb(16_185_129/0.18)]"
+              />
+              {site.availability}
+            </p>
+          )}
           <h1
             id="hero-title"
             className="ca-text m-0 font-display [--ca-scale:0.8] text-[clamp(56px,9vw,112px)] leading-[0.92] font-light tracking-[-0.025em]"
@@ -40,16 +41,28 @@ export function Hero() {
             {site.greeting}
           </h1>
           <p className="m-0 max-w-[620px] text-[17px] leading-relaxed text-muted md:text-[19px]">{site.intro}</p>
+          <div className="mt-2 flex flex-wrap items-center gap-3">
+            <a
+              href="#contact"
+              className="flex h-12 items-center gap-2.5 rounded-full bg-fg px-6 text-[15px] font-medium text-bg transition-opacity hover:opacity-85"
+            >
+              Say hi <span aria-hidden="true">→</span>
+            </a>
+            <a
+              href="#projects"
+              className="flex h-12 items-center rounded-full border border-line bg-bg px-6 text-[15px] text-fg transition-colors hover:border-dim"
+            >
+              See my work
+            </a>
+          </div>
         </div>
-        <div className="flex flex-col items-start gap-2.5 font-mono text-xs text-muted md:items-end">
-          <span className="hidden md:inline">{HINTS[site.heroScene]}</span>
-          <a
-            href="#cv"
-            className="flex h-11 items-center gap-2.5 rounded-full border border-line bg-bg px-[18px] text-[13px] text-fg transition-colors hover:border-dim"
-          >
-            scroll <span className="ca-text">↓</span>
-          </a>
-        </div>
+        {/* phones scroll naturally, so only shown from tablet width up */}
+        <a
+          href="#cv"
+          className="hidden h-11 shrink-0 items-center gap-2.5 rounded-full border border-line bg-bg px-[18px] font-mono text-[13px] text-fg transition-colors hover:border-dim md:flex"
+        >
+          scroll <span className="ca-text">↓</span>
+        </a>
       </div>
     </section>
   )

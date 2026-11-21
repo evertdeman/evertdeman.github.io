@@ -1,6 +1,6 @@
 /**
  * ASCII scenes. Each scene decides, per character cell, which glyph to draw
- * and at which brightness level (0 faint … 4 brightest, in the text colour).
+ * and at which brightness level (0 faint … 4 brightest, in the text color).
  */
 
 /** 0–10 are a density ramp; 11+ are line glyphs. */

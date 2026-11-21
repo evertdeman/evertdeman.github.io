@@ -87,7 +87,7 @@
   --muted: #55555c;
   --dim: #8a8880;
   --art: #b9b7ae;
-  /* no colour accent: colour only ever appears as chromatic aberration */
+  /* no color accent: color only ever appears as chromatic aberration */
   --accent: var(--fg);
   --ca-r: rgb(255 0 70 / 0.6);
   --ca-b: rgb(0 160 255 / 0.65);

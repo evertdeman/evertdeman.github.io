@@ -12,7 +12,7 @@ type Props = {
   className?: string
   /**
    * Chromatic aberration on the edges of the shapes. The drawing itself stays
-   * monochrome: colour only comes from the split R/G/B channels.
+   * monochrome: color only comes from the split R/G/B channels.
    * - 'static': a steady medium amount.
    * - 'cycle': starts at medium, peaks a quarter of `site.chromaPeriod` later,
    *   fades to plain black and white and comes back; pointer movement speeds it
@@ -43,15 +43,15 @@ const PAD = 3
 
 function toRgb(ctx: CanvasRenderingContext2D, color: string): [number, number, number] {
   ctx.fillStyle = '#000'
-  ctx.fillStyle = color // the browser normalises any CSS colour to #rrggbb
+  ctx.fillStyle = color // the browser normalizes any CSS color to #rrggbb
   const h = String(ctx.fillStyle)
   return [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) || 0) as [number, number, number]
 }
 
 /**
  * Atlas rows: the five brightness levels as drawn, then per level its three
- * channel colours (row 5 + level * 3 + channel). Channels are additive R, G, B
- * on dark and subtractive C, M, Y on light; stacked they give the grey back.
+ * channel colors (row 5 + level * 3 + channel). Channels are additive R, G, B
+ * on dark and subtractive C, M, Y on light; stacked they give the gray back.
  */
 function readPalette(ctx: CanvasRenderingContext2D) {
   const s = getComputedStyle(document.documentElement)
@@ -63,7 +63,7 @@ function readPalette(ctx: CanvasRenderingContext2D) {
       ? [`rgb(${v},0,0)`, `rgb(0,${v},0)`, `rgb(0,0,${v})`]
       : [`rgb(${v},255,255)`, `rgb(255,${v},255)`, `rgb(255,255,${v})`]
   })
-  return { bg: s.getPropertyValue('--bg').trim(), colours: [...levels, ...channels], dark }
+  return { bg: s.getPropertyValue('--bg').trim(), colors: [...levels, ...channels], dark }
 }
 
 /**
@@ -102,19 +102,19 @@ export function AsciiCanvas({ scene, speed = 1, ripples = true, maxCells = 12000
     let boost = new Float32Array(0)
     let dens = new Float32Array(0)
 
-    // Every glyph pre-rendered once per colour: drawImage is far cheaper than fillText.
+    // Every glyph pre-rendered once per color: drawImage is far cheaper than fillText.
     let aw = 0
     let ah = 0
     const buildAtlas = () => {
       aw = cw + PAD * 2
       ah = ch + PAD * 2
       atlas.width = Math.ceil(aw * dpr * GLYPHS.length)
-      atlas.height = Math.ceil(ah * dpr * palette.colours.length)
+      atlas.height = Math.ceil(ah * dpr * palette.colors.length)
       actx.setTransform(dpr, 0, 0, dpr, 0, 0)
       actx.font = `500 ${fontPx}px ${FONT}`
       actx.textBaseline = 'top'
-      palette.colours.forEach((colour, row) => {
-        actx.fillStyle = colour
+      palette.colors.forEach((color, row) => {
+        actx.fillStyle = color
         GLYPHS.forEach((g, gi) => actx.fillText(g, gi * aw + PAD, row * ah + PAD + 2))
       })
     }
@@ -326,7 +326,7 @@ export function AsciiCanvas({ scene, speed = 1, ripples = true, maxCells = 12000
       }
 
       if (split.length) {
-        // split glyphs: three offset channels that recombine to grey where they overlap
+        // split glyphs: three offset channels that recombine to gray where they overlap
         ctx.globalCompositeOperation = palette.dark ? 'lighter' : 'multiply'
         for (let q = 0; q < split.length; q += 3) {
           const k = split[q]

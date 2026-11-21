@@ -1,9 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <rect width="32" height="32" rx="8" fill="#0A0A0B"/>
-  <g font-family="ui-monospace, monospace" font-size="13" font-weight="600" text-anchor="middle">
-    <text x="12.1" y="21" fill="#EDEDEF">e</text>
-    <text x="19.2" y="21" fill="#FF285A">/</text>
-    <text x="20.6" y="21" fill="#28BEFF">/</text>
-    <text x="19.9" y="21" fill="#EDEDEF">/</text>
-  </g>
+  <defs>
+    <path id="e" d="M9.5 7.5H22.5V11.25H13.5V14.1H21V17.9H13.5V20.75H22.5V24.5H9.5Z"/>
+  </defs>
+  <!-- chromatic aberration: red and blue copies either side, white on top -->
+  <use href="#e" x="-1.6" fill="#FF285A"/>
+  <use href="#e" x="1.6" fill="#28BEFF"/>
+  <use href="#e" fill="#EDEDEF"/>
 </svg>

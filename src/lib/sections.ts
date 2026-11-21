@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 
 export const SECTIONS = [
-  { id: 'welcome', label: 'welcome', n: '00' },
-  { id: 'cv', label: 'cv', n: '01' },
-  { id: 'projects', label: 'projects', n: '02' },
-  { id: 'contact', label: 'contact', n: '03' },
+  { id: 'welcome', label: 'welcome' },
+  { id: 'cv', label: 'cv' },
+  { id: 'projects', label: 'projects' },
+  { id: 'photos', label: 'photos' },
+  { id: 'contact', label: 'contact' },
 ] as const
 
 export type SectionId = (typeof SECTIONS)[number]['id']
