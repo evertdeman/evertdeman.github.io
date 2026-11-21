@@ -1,9 +1,9 @@
-import { useCallback, useState } from 'react'
+import { useState } from 'react'
 
 /** Light/dark toggle. index.html applies the saved choice before first paint. */
 export function useTheme() {
   const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'))
-  const toggle = useCallback(() => {
+  const toggle = () => {
     const next = !document.documentElement.classList.contains('dark')
     document.documentElement.classList.toggle('dark', next)
     try {
@@ -12,6 +12,6 @@ export function useTheme() {
       /* private mode: ignore */
     }
     setDark(next)
-  }, [])
+  }
   return { dark, toggle }
 }

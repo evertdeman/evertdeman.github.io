@@ -9,7 +9,7 @@ export const SECTIONS = [
 
 export type SectionId = (typeof SECTIONS)[number]['id']
 
-/** The section that fills most of the viewport. */
+/** The section crossing the middle of the viewport (works for sections taller than the screen too). */
 export function useActiveSection(): SectionId {
   const [active, setActive] = useState<SectionId>('welcome')
   useEffect(() => {
@@ -17,7 +17,7 @@ export function useActiveSection(): SectionId {
       (entries) => {
         for (const e of entries) if (e.isIntersecting) setActive(e.target.id as SectionId)
       },
-      { threshold: 0.5 },
+      { rootMargin: '-50% 0px -50% 0px' },
     )
     for (const s of SECTIONS) {
       const el = document.getElementById(s.id)

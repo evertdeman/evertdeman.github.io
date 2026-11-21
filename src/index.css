@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -14,9 +14,66 @@
   --color-art: var(--art);
   --color-accent: var(--accent);
 
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, monospace;
-  --font-display: "Newsreader Variable", ui-serif, Georgia, serif;
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, monospace;
+  --font-display: 'Newsreader Variable', ui-serif, Georgia, serif;
+}
+
+/*
+ * Chromatic aberration for UI details. --ca-amount (0–1) stays at its default
+ * except inside the hero, where the cycling canvas sets it on the section.
+ */
+@property --ca-amount {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0.5;
+}
+
+/* Text: red and blue copies either side. ca-boost on an ancestor (e.g. on hover) widens it. */
+@utility ca-text {
+  --ca-x: calc((0.7px + var(--ca-amount) * 2.3px) * var(--ca-boost, 1) * var(--ca-scale, 1));
+  text-shadow:
+    calc(var(--ca-x) * -1) 0 var(--ca-r),
+    var(--ca-x) 0 var(--ca-b);
+  transition: text-shadow 0.3s ease;
+}
+
+/*
+ * Text, stronger split: each copy fades out over three steps so the fringe stays
+ * attached to thin strokes instead of reading as separate offset copies.
+ */
+@utility ca-smear {
+  --ca-x: calc((0.7px + var(--ca-amount) * 2.3px) * var(--ca-boost, 1) * var(--ca-scale, 1));
+  text-shadow:
+    calc(var(--ca-x) * -0.35) 0 var(--ca-r),
+    calc(var(--ca-x) * -0.7) 0 color-mix(in srgb, var(--ca-r) 66%, transparent),
+    calc(var(--ca-x) * -1) 0 1px color-mix(in srgb, var(--ca-r) 50%, transparent),
+    calc(var(--ca-x) * 0.35) 0 var(--ca-b),
+    calc(var(--ca-x) * 0.7) 0 color-mix(in srgb, var(--ca-b) 66%, transparent),
+    var(--ca-x) 0 1px color-mix(in srgb, var(--ca-b) 50%, transparent);
+  transition: text-shadow 0.3s ease;
+}
+
+/* Shapes (dots, bars): split sideways. */
+@utility ca-box {
+  --ca-x: calc((0.9px + var(--ca-amount) * 2.4px) * var(--ca-boost, 1) * var(--ca-scale, 1));
+  box-shadow:
+    calc(var(--ca-x) * -1) 0 0 var(--ca-r),
+    var(--ca-x) 0 0 var(--ca-b);
+  transition: box-shadow 0.3s ease;
+}
+
+/* Thin horizontal lines: split vertically. */
+@utility ca-line {
+  --ca-x: calc((0.7px + var(--ca-amount) * 1.8px) * var(--ca-boost, 1));
+  box-shadow:
+    0 calc(var(--ca-x) * -1) 0 var(--ca-r),
+    0 var(--ca-x) 0 var(--ca-b);
+  transition: box-shadow 0.3s ease;
+}
+
+@utility ca-boost {
+  --ca-boost: 2.4;
 }
 
 /* Light theme */
@@ -30,7 +87,10 @@
   --muted: #55555c;
   --dim: #8a8880;
   --art: #b9b7ae;
-  --accent: #58649e;
+  /* no colour accent: colour only ever appears as chromatic aberration */
+  --accent: var(--fg);
+  --ca-r: rgb(255 0 70 / 0.6);
+  --ca-b: rgb(0 160 255 / 0.65);
 
   /* ASCII canvas levels: faint → bright, then accent */
   --ascii-0: #e0ded7;
@@ -51,7 +111,9 @@
   --muted: #9c9ca4;
   --dim: #6a6a72;
   --art: #3e3e45;
-  --accent: #8ea2ff;
+  --accent: var(--fg);
+  --ca-r: rgb(255 40 90 / 0.9);
+  --ca-b: rgb(40 190 255 / 0.9);
 
   --ascii-0: #232327;
   --ascii-1: #37373d;
@@ -64,7 +126,6 @@ html {
   color: var(--fg);
   scroll-behavior: smooth;
   scroll-snap-type: y proximity;
-  transition: background-color 0.4s ease, color 0.4s ease;
 }
 
 /* Hard snapping only where every section fits the screen. */
@@ -88,7 +149,7 @@ body {
 }
 
 ::selection {
-  background: var(--accent);
+  background: var(--fg);
   color: var(--bg);
 }
 

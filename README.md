@@ -11,6 +11,8 @@ pnpm install
 pnpm dev          # http://localhost:5173
 pnpm build        # type-check + production build into dist/
 pnpm preview      # serve the build locally
+pnpm lint         # ESLint (also runs before every deploy)
+pnpm format       # Prettier
 ```
 
 ## Make it yours
@@ -18,8 +20,10 @@ pnpm preview      # serve the build locally
 Almost everything personal lives in **`src/content.ts`**: name, intro, CV entries, stack, projects, email and links. Anything in `[brackets]` is a placeholder.
 
 - **CV download:** put the PDF in `public/` (e.g. `public/cv.pdf`) and set `cv.file = 'cv.pdf'`. With `null` the button is hidden.
-- **Hero animation:** `site.heroScene` picks the ASCII scene: `flow` (default), `topo`, `orb` or `terrain`. `site.asciiSpeed` scales the speed.
-- **Colours:** all tokens are CSS variables at the top of `src/index.css`, one block for light and one for dark. Change `--accent` in both to re-theme (the light value is a darker shade so text stays readable).
+- **Hero animation:** `site.heroScene` picks the ASCII scene: `flow` (default), `topo`, `orb`, `terrain` or `wave`. `site.asciiSpeed` scales the speed.
+- **Chromatic aberration:** the only colour on the site. It sits at a steady medium everywhere except the welcome screen, where it cycles (half strength → max → black and white → back) and the heading and scroll button follow along. `site.chromaPeriod` sets how long one cycle takes. The UI utilities are `ca-text`, `ca-box` and `ca-line` in `src/index.css`.
+- **Colours:** all tokens are CSS variables at the top of `src/index.css`, one block for light and one for dark. The palette is deliberately greyscale; `--ca-r` and `--ca-b` are the two aberration colours.
+- **Title and description:** filled into `index.html` at build time from `site.name`, `site.role` and `site.intro`.
 
 ## How it's put together
 
@@ -30,7 +34,7 @@ src/
   App.tsx               ← header, section dots, the four sections
   sections/             ← Hero, CV, Projects, Contact
   components/
-    AsciiCanvas.tsx     ← canvas renderer: resize, pointer, ripples, theme, pause off-screen
+    AsciiCanvas.tsx     ← canvas renderer: glyph atlas, pointer pull, click sweep, aberration, theme
     AsciiThumb.tsx      ← animated ASCII pattern on project cards
     Header.tsx, SectionDots.tsx, ThemeToggle.tsx, SectionLabel.tsx
   lib/
@@ -39,11 +43,11 @@ src/
     theme.ts            ← light/dark toggle, saved to localStorage
 ```
 
-Performance notes: the canvas caps the number of character cells (cells get bigger on very large screens), stops drawing when it's off-screen or the tab is hidden, and slows to a crawl for `prefers-reduced-motion`.
+Performance notes: the canvas caps the number of character cells (cells get bigger on very large screens), draws glyphs from a pre-rendered atlas instead of calling `fillText` per character, stops drawing when it's off-screen or the tab is hidden, and slows to a crawl for `prefers-reduced-motion` (the aberration cycle too).
 
 ### Adding a scene
 
-A scene is an object with a `cell(cell, frame, prep, out)` function in `src/lib/scenes.ts`. For each character cell it sets `out.ci` (glyph index into `GLYPHS`; 0–10 is a density ramp) and `out.lvl` (0 faint … 3 bright, 4 accent). Add it to the `scenes` export and it becomes available as `heroScene`.
+A scene is `scene({ prepare?, cell })` in `src/lib/scenes.ts`. `prepare(frame)` runs once per frame and its result is passed to every `cell(cell, frame, prep, out)` call. For each character cell, `cell` sets `out.ci` (glyph index into `GLYPHS`; 0–10 is a density ramp) and `out.lvl` (0 faint … 4 brightest). The pointer pull and click sweep are applied for you by moving the cell; `frame.mx`, `frame.my` and `frame.me` are there if a scene wants to react to the pointer itself. Add it to the `scenes` export and it becomes available as `heroScene`.
 
 ## Deploy to GitHub Pages
 

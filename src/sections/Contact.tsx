@@ -23,27 +23,37 @@ export function Contact() {
     <section
       id="contact"
       aria-labelledby="contact-title"
-      className="relative flex min-h-dvh snap-start flex-col overflow-hidden px-6 pt-28 pb-[300px] md:pr-30 md:pl-14 md:pt-40"
+      className="relative flex min-h-dvh snap-start snap-always flex-col overflow-hidden px-6 pt-28 pb-[300px] md:pr-30 md:pl-14 md:pt-40"
     >
-      <AsciiCanvas scene="wave" speed={site.asciiSpeed} ripples={false} maxCells={4000} className="absolute bottom-0 left-0 block h-[280px] w-full" />
+      <AsciiCanvas
+        scene="wave"
+        speed={site.asciiSpeed}
+        ripples={false}
+        maxCells={4000}
+        chroma="static"
+        className="absolute bottom-0 left-0 block h-[280px] w-full"
+      />
 
       <div className="relative flex flex-col gap-7">
-        <h2 id="contact-title" className="m-0 font-display text-[clamp(56px,9vw,120px)] leading-[0.92] font-light tracking-[-0.025em]">
+        <h2
+          id="contact-title"
+          className="ca-text m-0 font-display [--ca-scale:0.7] text-[clamp(56px,9vw,120px)] leading-[0.92] font-light tracking-[-0.025em]"
+        >
           Let's build
           <br />
-          something <span className="text-accent">good.</span>
+          something <span className="ca-smear [--ca-scale:1.6]">good.</span>
         </h2>
         <div className="mt-5 flex flex-wrap items-center gap-4">
           <a
             href={`mailto:${contact.email}`}
-            className="text-[clamp(22px,3vw,34px)] tracking-[-0.02em] text-fg underline decoration-accent decoration-2 underline-offset-8"
+            className="text-[clamp(22px,3vw,34px)] tracking-[-0.02em] text-fg underline decoration-fg decoration-2 underline-offset-8 hover:ca-text hover:ca-boost"
           >
             {contact.email}
           </a>
           <button
             type="button"
             onClick={copy}
-            className={`h-11 cursor-pointer rounded-full border border-line bg-bg px-4 font-mono text-[13px] transition-colors hover:border-dim ${copied ? 'text-accent' : 'text-fg'}`}
+            className={`h-11 cursor-pointer rounded-full border border-line bg-bg px-4 font-mono text-[13px] transition-colors hover:border-dim ${copied ? 'ca-text ca-boost text-fg' : 'text-fg'}`}
           >
             <span aria-live="polite">{copied ? 'copied' : 'copy'}</span>
           </button>
@@ -57,7 +67,7 @@ export function Contact() {
                 rel="noreferrer"
                 className="flex h-11 items-center gap-2 rounded-full border border-line bg-bg px-4 text-fg transition-colors hover:border-dim"
               >
-                {l.label} <span className="text-accent">↗</span>
+                {l.label} <span className="ca-text">↗</span>
               </a>
             </li>
           ))}

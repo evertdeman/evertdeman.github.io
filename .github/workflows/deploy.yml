@@ -33,6 +33,7 @@ jobs:
           else
             echo "BASE_PATH=/$REPO/" >> "$GITHUB_ENV"
           fi
+      - run: pnpm lint
       - run: pnpm build
       - uses: actions/upload-pages-artifact@v3
         with:

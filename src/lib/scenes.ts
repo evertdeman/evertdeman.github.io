@@ -1,6 +1,6 @@
 /**
  * ASCII scenes. Each scene decides, per character cell, which glyph to draw
- * and at which brightness level (0 faint … 3 bright, 4 accent).
+ * and at which brightness level (0 faint … 4 brightest, in the text colour).
  */
 
 /** 0–10 are a density ramp; 11+ are line glyphs. */
@@ -24,50 +24,48 @@ export type Frame = {
 }
 
 export type Cell = {
+  /** grid column/row; fractional once the pointer or a click has displaced the cell */
   i: number
   j: number
+  /** position in canvas px */
   x: number
   y: number
-  dx: number
-  dy: number
-  d: number
-  /** pointer influence 0–1 */
-  m: number
 }
 
 export type Out = { ci: number; lvl: number }
 
-export type Scene = {
+// Method syntax on purpose: it lets a Scene<P> stand in for a Scene<unknown>.
+export type Scene<P = unknown> = {
   /** Called once per frame; the result is passed to every cell. */
-  prepare?: (f: Frame) => unknown
-  cell: (c: Cell, f: Frame, prep: any, out: Out) => void
+  prepare?(f: Frame): P
+  cell(c: Cell, f: Frame, prep: P, out: Out): void
 }
 
+/** Infers the scene's `prep` type from what `prepare` returns. */
+const scene = <P = undefined>(s: Scene<P>) => s
+
 const hash2 = (i: number, j: number) => {
-  const h = Math.sin(i * 12.9898 + j * 78.233) * 43758.5453
+  const h = Math.sin(Math.round(i) * 12.9898 + Math.round(j) * 78.233) * 43758.5453
   return h - Math.floor(h)
 }
 
-/** Drifting smoke; the pointer swirls and scatters it. */
-export const flow: Scene = {
+/** Drifting smoke. */
+export const flow = scene({
   cell(c, f, _p, out) {
-    const { i, j, dx, dy, d, m } = c
     const t = f.t
-    const u = i * 0.055 + (-dy / d) * m * 1.8 + (dx / d) * m * 0.9
-    const v = j * 0.1 + (dx / d) * m * 1.0 + (dy / d) * m * 0.9
+    const u = c.i * 0.055
+    const v = c.j * 0.1
     const n =
       0.5 +
       0.5 *
         (0.5 * Math.sin(u * 1.3 + t * 0.7 + Math.sin(v * 0.9 - t * 0.4) * 1.6) +
           0.3 * Math.sin(v * 1.7 - t * 0.55 + Math.sin(u * 0.6 + t * 0.3) * 2.0) +
           0.2 * Math.sin((u + v) * 0.8 + t * 0.9))
-    const val = Math.min(Math.pow(n, 1.7) * 0.85 + m * 0.4, 0.999)
-    let ci = (val * 11) | 0
-    if (m > 0.3 && Math.random() < m * 0.3) ci = 1 + ((Math.random() * 10) | 0)
-    out.ci = ci
-    out.lvl = m > 0.55 ? 4 : val > 0.66 ? 3 : val > 0.48 ? 2 : val > 0.3 ? 1 : 0
+    const val = Math.min(Math.pow(n, 1.7) * 0.85, 0.999)
+    out.ci = (val * 11) | 0
+    out.lvl = val > 0.66 ? 3 : val > 0.48 ? 2 : val > 0.3 ? 1 : 0
   },
-}
+})
 
 /** Contour lines over a drifting height field; the pointer raises a hill. */
 const topoH = (x: number, y: number, f: Frame) => {
@@ -83,9 +81,9 @@ const topoH = (x: number, y: number, f: Frame) => {
   return h + Math.exp(-(dx * dx + dy * dy) / 45000) * f.me * 1.3
 }
 
-export const topo: Scene = {
+export const topo = scene({
   cell(c, f, _p, out) {
-    const { x, y, i, j, m } = c
+    const { x, y, i, j } = c
     const h0 = topoH(x, y, f)
     const gx = (topoH(x + 4, y, f) - h0) / 4
     const gy = (topoH(x, y + 4, f) - h0) / 4
@@ -97,17 +95,18 @@ export const topo: Scene = {
       let th = Math.atan2(gx, -gy)
       if (th < 0) th += Math.PI
       const P = Math.PI
-      out.ci = th < P / 8 || th >= (7 * P) / 8 ? G.dash : th < (3 * P) / 8 ? G.back : th < (5 * P) / 8 ? G.pipe : G.slash
-      out.lvl = m > 0.35 ? 4 : Math.round(s) % 4 === 0 ? 3 : 1
-    } else if ((i * 7 + j * 13) % 11 === 0) {
+      out.ci =
+        th < P / 8 || th >= (7 * P) / 8 ? G.dash : th < (3 * P) / 8 ? G.back : th < (5 * P) / 8 ? G.pipe : G.slash
+      out.lvl = Math.round(s) % 4 === 0 ? 3 : 1
+    } else if ((Math.round(i) * 7 + Math.round(j) * 13) % 11 === 0) {
       out.ci = G.dot
       out.lvl = 0
     }
   },
-}
+})
 
 /** A ringed planet; the pointer is the light source. */
-export const orb: Scene = {
+export const orb = scene({
   prepare(f) {
     const cx = f.W * 0.64
     const cy = f.H * 0.42
@@ -122,10 +121,23 @@ export const orb: Scene = {
     Ly /= L
     Lz /= L
     const rot = f.t * 0.22
-    return { cx, cy, R, Lx, Ly, Lz, cR: Math.cos(rot), sR: Math.sin(rot), cT: Math.cos(0.38), sT: Math.sin(0.38), cA: Math.cos(-0.32), sA: Math.sin(-0.32) }
+    return {
+      cx,
+      cy,
+      R,
+      Lx,
+      Ly,
+      Lz,
+      cR: Math.cos(rot),
+      sR: Math.sin(rot),
+      cT: Math.cos(0.38),
+      sT: Math.sin(0.38),
+      cA: Math.cos(-0.32),
+      sA: Math.sin(-0.32),
+    }
   },
   cell(c, f, p, out) {
-    const { x, y, i, j, m } = c
+    const { x, y, i, j } = c
     const ox = (x - p.cx) / p.R
     const oy = (y - p.cy) / p.R
     const r2 = ox * ox + oy * oy
@@ -143,7 +155,10 @@ export const orb: Scene = {
       const pz3 = -ox * p.sR + pz2 * p.cR
       const lat = Math.asin(Math.max(-1, Math.min(1, py2)))
       const lon = Math.atan2(px3, pz3)
-      const land = 0.5 + 0.5 * (0.6 * Math.sin(lon * 3 + Math.sin(lat * 4) * 1.5) * Math.cos(lat * 2.5) + 0.4 * Math.sin(lon * 5 - lat * 3))
+      const land =
+        0.5 +
+        0.5 *
+          (0.6 * Math.sin(lon * 3 + Math.sin(lat * 4) * 1.5) * Math.cos(lat * 2.5) + 0.4 * Math.sin(lon * 5 - lat * 3))
       const val = Math.min(0.999, diff * (0.3 + 0.7 * land) + 0.03)
       out.ci = 1 + Math.min(9, (val * 10) | 0)
       out.lvl = val > 0.72 ? 3 : val > 0.45 ? 2 : val > 0.18 ? 1 : 0
@@ -167,26 +182,25 @@ export const orb: Scene = {
         out.lvl = h > 0.995 ? 2 : 1
       }
     }
-    if (m > 0.4 && out.ci > 0) out.lvl = 3
   },
-}
+})
 
 /** A perspective grid running toward mountains and a striped sun. */
-export const terrain: Scene = {
+export const terrain = scene({
   prepare(f) {
     const hz = f.H * 0.44
     return { hz, sunX: f.W * 0.64, sunY: hz - f.H * 0.13, sunR: f.H * 0.13 }
   },
   cell(c, f, p, out) {
-    const { x, y, i, j, dx, dy, m } = c
+    const { x, y, i, j } = c
     const { W, H, cw, ch } = f
     if (y > p.hz) {
       const u = (y - p.hz) / (H - p.hz)
       const z = 1 / (u * 3 + 0.04)
       const unitX = W / (6 * z)
       const dzdy = 3 / Math.pow(u * 3 + 0.04, 2) / (H - p.hz)
-      const wx = (x - W * 0.5) / unitX - (dx / unitX) * m * 0.6
-      const wz = z + f.t * 1.2 - dy * dzdy * m * 0.6
+      const wx = (x - W * 0.5) / unitX
+      const wz = z + f.t * 1.2
       const fx = wx - Math.floor(wx)
       const fz = wz - Math.floor(wz)
       const thx = (cw * 0.55) / unitX
@@ -196,12 +210,15 @@ export const terrain: Scene = {
       const fade = Math.min(1, u * 2.4)
       if (lx || lz) {
         out.ci = lx && lz ? G.plus : lz ? G.dash : x < W * 0.5 - 30 ? G.slash : x > W * 0.5 + 30 ? G.back : G.pipe
-        out.lvl = m > 0.3 ? 4 : fade > 0.6 ? 2 : fade > 0.2 ? 1 : 0
+        out.lvl = fade > 0.6 ? 2 : fade > 0.2 ? 1 : 0
       }
       return
     }
     const mh =
-      p.hz - (50 + 95 * (0.5 + 0.5 * Math.sin(x * 0.004 + 1.3)) * (0.6 + 0.4 * Math.sin(x * 0.013)) + 22 * Math.sin(x * 0.031 + 2))
+      p.hz -
+      (50 +
+        95 * (0.5 + 0.5 * Math.sin(x * 0.004 + 1.3)) * (0.6 + 0.4 * Math.sin(x * 0.013)) +
+        22 * Math.sin(x * 0.031 + 2))
     const sdx = x - p.sunX
     const sdy = y - p.sunY
     const sd = Math.hypot(sdx, sdy)
@@ -210,11 +227,11 @@ export const terrain: Scene = {
         out.ci = G.caret
         out.lvl = 2
       } else {
-        out.ci = (i + j) % 2 === 0 ? G.colon : G.dot
+        out.ci = (Math.round(i) + Math.round(j)) % 2 === 0 ? G.colon : G.dot
         out.lvl = 0
       }
     } else if (sd < p.sunR) {
-      const band = sdy > 0 && j % 3 === 0
+      const band = sdy > 0 && Math.round(j) % 3 === 0
       if (!band) {
         out.ci = sd > p.sunR - 12 ? G.star : G.eq
         out.lvl = 4
@@ -227,22 +244,22 @@ export const terrain: Scene = {
       }
     }
   },
-}
+})
 
-/** A rolling ASCII swell, densest at the bottom; the pointer lifts it. */
-export const wave: Scene = {
+/** A rolling ASCII swell, densest at the bottom. */
+export const wave = scene({
   cell(c, f, _p, out) {
-    const { i, j, m } = c
+    const { i, j } = c
     const { t, rows } = f
     const fade = Math.pow(j / Math.max(1, rows - 1), 1.4)
-    const swell = Math.sin(i * 0.045 - t * 0.6) * 2.2 + Math.sin(i * 0.11 + t * 0.9) * 0.9 - m * 4
+    const swell = Math.sin(i * 0.045 - t * 0.6) * 2.2 + Math.sin(i * 0.11 + t * 0.9) * 0.9
     const h = (j - (rows * 0.45 + swell)) / rows
     const n = 0.5 + 0.5 * Math.sin(i * 0.09 + j * 0.4 - t * 0.8 + Math.sin(i * 0.03 + t * 0.4) * 2)
-    const val = Math.max(0, Math.min(0.999, (h * 2.2 + 0.25) * fade + n * 0.25 * fade + m * 0.35))
+    const val = Math.max(0, Math.min(0.999, (h * 2.2 + 0.25) * fade + n * 0.25 * fade))
     out.ci = (val * 10) | 0
-    out.lvl = m > 0.45 ? 4 : val > 0.6 ? 2 : val > 0.35 ? 1 : 0
+    out.lvl = val > 0.6 ? 2 : val > 0.35 ? 1 : 0
   },
-}
+})
 
 export const scenes = { flow, topo, orb, terrain, wave }
 export type SceneName = keyof typeof scenes

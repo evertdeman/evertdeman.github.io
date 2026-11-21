@@ -6,9 +6,15 @@ export function SectionDots({ active }: { active: SectionId }) {
       {SECTIONS.map((s) => {
         const on = active === s.id
         return (
-          <a key={s.id} href={`#${s.id}`} aria-label={`Go to ${s.label}`} aria-current={on ? 'true' : undefined} className="group grid size-11 place-items-center">
+          <a
+            key={s.id}
+            href={`#${s.id}`}
+            aria-label={`Go to ${s.label}`}
+            aria-current={on ? 'location' : undefined}
+            className="group grid size-11 place-items-center"
+          >
             <span
-              className={`block w-[3px] rounded-full transition-all duration-300 ${on ? 'h-[22px] bg-accent' : 'h-1.5 bg-dim group-hover:bg-muted'}`}
+              className={`block w-[3px] rounded-full transition-all duration-300 ${on ? 'h-[22px] bg-fg ca-box' : 'h-1.5 bg-dim group-hover:bg-muted'}`}
             />
           </a>
         )

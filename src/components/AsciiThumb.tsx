@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 
 const RAMP = ' .·:-=+*#%'
 const COLS = 56
@@ -23,7 +23,7 @@ function render(index: number, tick: number) {
     for (let x = 0; x < COLS; x++) {
       let v: number
       if (p[6] === 1) {
-        const d = Math.hypot((x - 28) / 2.2, y - 2.5)
+        const d = Math.hypot((x - COLS / 2) / 2.2, y - (ROWS - 1) / 2)
         v = (0.5 + 0.5 * Math.sin(d * 1.1 - tt * 2.2)) * Math.max(0, 1 - d / 14)
       } else if (p[6] === 2) {
         const gx = Math.sin(x * 0.35 + tt)
@@ -48,13 +48,12 @@ export function AsciiThumb({ index, active }: { index: number; active: boolean }
     const id = window.setInterval(() => setTick((t) => t + 1), 70)
     return () => window.clearInterval(id)
   }, [active])
-  const art = useMemo(() => render(index, tick), [index, tick])
   return (
     <pre
       aria-hidden="true"
-      className={`m-0 h-[78px] overflow-hidden font-mono text-[11px] leading-[13px] transition-colors duration-300 ${active ? 'text-accent' : 'text-art'}`}
+      className={`m-0 h-[78px] overflow-hidden font-mono text-[11px] leading-[13px] transition-colors duration-300 ${active ? 'text-fg ca-text' : 'text-art'}`}
     >
-      {art}
+      {render(index, tick)}
     </pre>
   )
 }

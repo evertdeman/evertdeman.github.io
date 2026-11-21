@@ -23,20 +23,23 @@ export type Link = { label: string; href: string }
 
 export const site = {
   name: 'Evert',
+  /** Used in the page title: "<name> — <role>" */
+  role: 'Full-stack engineer',
   /** Shown top-left as `<handle>/portfolio` */
   handle: 'evert',
   greeting: "Hi, I'm Evert.",
   intro:
     'Full-stack engineer working in Python and React, with a soft spot for interfaces that feel as good as they work.',
-  /** ASCII background on the welcome screen: 'flow' | 'topo' | 'orb' | 'terrain' */
+  /** ASCII background on the welcome screen. */
   heroScene: 'flow' as SceneName,
   /** Animation speed multiplier for the ASCII backgrounds. */
   asciiSpeed: 1,
+  /** Seconds for one full chromatic aberration cycle on the welcome screen: half → max → black and white → half. */
+  chromaPeriod: 60,
 }
 
 export const cv = {
-  summary:
-    "[Two or three sentences about you: what you build, where you're based, and what you're looking for next.]",
+  summary: "[Two or three sentences about you: what you build, where you're based, and what you're looking for next.]",
   /** Put your CV in /public (e.g. public/cv.pdf) and set this to 'cv.pdf'. null hides the button. */
   file: null as string | null,
   stack: ['python', 'react', 'typescript', '[framework]', '[database]', '[infra / cloud]', '[tool]'],
@@ -72,12 +75,45 @@ export const cv = {
 }
 
 export const projects: Project[] = [
-  { name: '[Project name]', description: '[One line: what it does and what made it interesting to build.]', tags: ['python', 'react'], code: '#', live: '#' },
-  { name: '[Project name]', description: '[One line: what it does and what made it interesting to build.]', tags: ['python'], code: '#' },
-  { name: '[Project name]', description: '[One line: what it does and what made it interesting to build.]', tags: ['react', 'typescript'], code: '#', live: '#' },
-  { name: '[Project name]', description: '[One line: what it does and what made it interesting to build.]', tags: ['python'], code: '#' },
-  { name: '[Project name]', description: '[One line: what it does and what made it interesting to build.]', tags: ['react'], code: '#', live: '#' },
-  { name: '[Project name]', description: '[One line: what it does and what made it interesting to build.]', tags: ['python', 'react'], code: '#' },
+  {
+    name: '[Project name]',
+    description: '[One line: what it does and what made it interesting to build.]',
+    tags: ['python', 'react'],
+    code: 'https://github.com/[username]/[repo]',
+    live: 'https://[live-url]',
+  },
+  {
+    name: '[Project name]',
+    description: '[One line: what it does and what made it interesting to build.]',
+    tags: ['python'],
+    code: 'https://github.com/[username]/[repo]',
+  },
+  {
+    name: '[Project name]',
+    description: '[One line: what it does and what made it interesting to build.]',
+    tags: ['react', 'typescript'],
+    code: 'https://github.com/[username]/[repo]',
+    live: 'https://[live-url]',
+  },
+  {
+    name: '[Project name]',
+    description: '[One line: what it does and what made it interesting to build.]',
+    tags: ['python'],
+    code: 'https://github.com/[username]/[repo]',
+  },
+  {
+    name: '[Project name]',
+    description: '[One line: what it does and what made it interesting to build.]',
+    tags: ['react'],
+    code: 'https://github.com/[username]/[repo]',
+    live: 'https://[live-url]',
+  },
+  {
+    name: '[Project name]',
+    description: '[One line: what it does and what made it interesting to build.]',
+    tags: ['python', 'react'],
+    code: 'https://github.com/[username]/[repo]',
+  },
 ]
 
 export const contact = {
