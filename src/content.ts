@@ -43,7 +43,7 @@ export const site = {
   role: 'Senior full-stack engineer',
   greeting: 'Hi, I’m Evert.',
   intro:
-    'Senior full-stack engineer with 5+ years in medical device software. I build products from first commit to final pixel, and I usually end up designing them too.',
+    'Senior full-stack engineer with 5+ years in medical device software. I build products from the first commit to the last pixel, and I usually end up designing them too.',
   /** Status pill above your name. Set to null to hide it. */
   availability: 'open to work in the Netherlands' as string | null,
   /** ASCII background on the welcome screen. */
