@@ -1,6 +1,6 @@
-# portfolio
+# evertdeman.github.io
 
-My personal site: one page of four full-screen sections (welcome, CV, projects, contact) that snap as you scroll, with an animated ASCII background that reacts to the cursor.
+My personal site, live at <https://evertdeman.github.io>: one page of four full-screen sections (welcome, CV, projects, contact) that snap as you scroll, with an animated ASCII background that reacts to the cursor.
 
 Built with React, TypeScript, Vite and Tailwind CSS v4. No UI library, no runtime dependencies beyond React and self-hosted fonts.
 
@@ -55,4 +55,4 @@ A scene is `scene({ prepare?, cell })` in `src/lib/scenes.ts`. `prepare(frame)` 
    - Name it `<your-username>.github.io` to serve it at `https://<your-username>.github.io/`.
    - Any other name works too; it's served at `https://<your-username>.github.io/<repo>/`.
 2. In the repo: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-3. Push. `.github/workflows/deploy.yml` builds and deploys, and sets the right base path for either repo name.
+3. Push to `main`. `.github/workflows/deploy.yml` builds and deploys, and sets the right base path for either repo name. You can also run it by hand from the Actions tab.
