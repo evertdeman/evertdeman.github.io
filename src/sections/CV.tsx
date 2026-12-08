@@ -65,7 +65,8 @@ export function CV() {
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-10">
+      {/* takes the leftover height on tall screens and centres the steps in it */}
+      <div className="flex flex-1 flex-wrap content-center gap-10">
         {cv.stages.map((stage, s) => (
           <div
             key={stage.label}

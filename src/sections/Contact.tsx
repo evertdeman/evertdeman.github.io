@@ -42,7 +42,7 @@ export function Contact() {
           id="contact-title"
           className="ca-text m-0 font-display [--ca-scale:0.7] text-[clamp(56px,9vw,120px)] leading-[0.92] font-light tracking-[-0.025em]"
         >
-          Get in <span className="ca-smear [--ca-scale:1.6]">touch.</span>
+          {contact.heading.text} <span className="ca-smear [--ca-scale:1.6]">{contact.heading.lastWord}</span>
         </h2>
         <div className="mt-5 flex flex-wrap items-center gap-2 font-mono text-[13px]">
           <button

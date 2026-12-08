@@ -213,6 +213,8 @@ export const photography = {
 }
 
 export const contact = {
+  /** The big heading; the last word gets the stronger red and blue split. */
+  heading: { text: 'I’m open to', lastWord: 'work.' },
   /**
    * Your email as [name, domain, ending], for name@domain.ending, each piece written
    * backwards. The address never appears whole in the repo or on the page; it's only put

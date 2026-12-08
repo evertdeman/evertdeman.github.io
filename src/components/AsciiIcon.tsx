@@ -3,6 +3,7 @@ import { ICONS, type IconName } from '../lib/asciiIcons'
 
 /** Width of one JetBrains Mono character, in em. */
 const MONO_ADVANCE = 0.6
+const LINE_HEIGHT = 1.3
 
 /** Splits a line into runs of plain and highlighted characters. */
 function runs(line: string, mask: string) {
@@ -40,15 +41,18 @@ export function AsciiIcon({ name, current }: { name: IconName; current?: boolean
 
   const { lines, mask } = icon.frame(reduced ? icon.still : tick)
   return (
-    // Text scales with the column (cqi) so the drawing fills it, up to 12px.
+    // The panel grows with the screen height; the drawing scales to fill its width (cqi) or height (cqb).
     <div
       ref={ref}
       aria-hidden="true"
-      className="@container flex h-[188px] items-center justify-center overflow-hidden rounded-xl border border-line bg-surface px-5"
+      style={{ height: 'clamp(188px, calc(100dvh - 712px), 460px)', containerType: 'size' }}
+      className="flex items-center justify-center overflow-hidden rounded-xl border border-line bg-surface px-5"
     >
       <pre
-        style={{ fontSize: `min(12px, ${(100 / (lines[0].length * MONO_ADVANCE)).toFixed(3)}cqi)` }}
-        className={`m-0 font-mono leading-[1.3] [--ca-scale:0.5] ${current ? 'text-muted' : 'text-dim'}`}
+        style={{
+          fontSize: `min(18px, ${(100 / (lines[0].length * MONO_ADVANCE)).toFixed(3)}cqi, ${(85 / (lines.length * LINE_HEIGHT)).toFixed(3)}cqb)`,
+        }}
+        className={`m-0 font-mono leading-[1.3] [--ca-scale:0.6] ${current ? 'text-muted' : 'text-dim'}`}
       >
         {lines.map((line, r) => (
           <span key={r} className="block">

@@ -46,72 +46,77 @@ function brain(tick: number): IconFrame {
 }
 
 const RAMP = ' .:+#'
-const IN = 7
-const OUT = IN - 2
-// A bright blob, slightly off centre: the "lesion" the network finds.
-const image = Array.from({ length: IN }, (_, y) =>
-  Array.from({ length: IN }, (_, x) => Math.min(1, Math.max(0, 1.3 * (1 - Math.hypot(x - 3.6, y - 2.8) / 3.6)))),
+const ch = (v: number) => RAMP[Math.min(RAMP.length - 1, Math.max(0, Math.round(v * (RAMP.length - 1))))]
+// A 5×5 "scan" with a bright blob, and what a 3×3 averaging kernel makes of it.
+const IMG = Array.from({ length: 5 }, (_, y) =>
+  Array.from({ length: 5 }, (_, x) => Math.min(1, Math.max(0, 1.35 * (1 - Math.hypot(x - 2.3, y - 1.8) / 2.6)))),
 )
-const conv = (x: number, y: number) => {
-  let s = 0
-  for (let dy = 0; dy < 3; dy++) for (let dx = 0; dx < 3; dx++) s += image[y + dy][x + dx]
-  return Math.min(1, (s / 9) * 1.5)
-}
-const ch = (v: number) => RAMP[Math.min(RAMP.length - 1, Math.round(v * (RAMP.length - 1)))]
+const CONV = Array.from({ length: 3 }, (_, y) =>
+  Array.from({ length: 3 }, (_, x) => {
+    let s = 0
+    for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) s += IMG[y + j][x + i]
+    return Math.min(1, (s / 9) * 1.6)
+  }),
+)
+const CNN_W = 44
+const CNN_H = 7
+const CNN_LOOP = 38
+const KERNEL_STEPS = 9
 
-/** A 3×3 kernel slides over a small scan, filling the feature map; then the output lights up. */
+/**
+ * A small convolutional network: a kernel slides over the input and fills the first
+ * stack of feature maps, then the smaller second stack, the dense layer and the label light up.
+ */
 function cnn(tick: number): IconFrame {
-  const steps = OUT * OUT
-  const t = tick % (steps + 14)
-  const k = Math.min(t, steps - 1)
-  const kx = k % OUT
-  const ky = Math.floor(k / OUT)
-  const done = t >= steps
-  const lines: string[] = []
-  const mask: string[] = []
-  const row0 = 0
-  for (let r = 0; r < IN; r++) {
-    let line = ''
-    let m = ''
-    // input
-    for (let x = 0; x < IN; x++) {
-      const y = r - row0
-      const v = y >= 0 && y < IN ? ch(image[y][x]) : ' '
-      const inKernel = !done && y >= ky && y < ky + 3 && x >= kx && x < kx + 3
-      line += v + ' '
-      m += inKernel ? '11' : '00'
-    }
-    line += r - row0 === 3 ? ' -> ' : '    '
-    m += '0000'
-    // feature map
-    for (let x = 0; x < OUT; x++) {
-      const y = r - row0 - 1
-      let v = ' '
-      let hi = false
-      if (y >= 0 && y < OUT) {
-        const idx = y * OUT + x
-        v = idx < k || done || idx === k ? ch(conv(x, y)) : '·'
-        hi = !done && idx === k
-      }
-      line += v + ' '
-      m += hi ? '10' : '00'
-    }
-    line += r - row0 === 3 ? '-> ' : '   '
-    m += '000'
-    // output
-    const outRow = r - row0
-    if (outRow >= 2 && outRow <= 4) {
-      const node = 'o'
-      const label = outRow === 3 ? ' tumour' : ''
-      line += node + label
-      m +=
-        (done && (outRow === 3 || t % 2 === 0) ? '1' : '0') +
-        (done && outRow === 3 ? '1'.repeat(label.length) : '0'.repeat(label.length))
-    }
-    lines.push(line)
-    mask.push(m)
+  const g = Array.from({ length: CNN_H }, () => Array<string>(CNN_W).fill(' '))
+  const m = Array.from({ length: CNN_H }, () => Array<string>(CNN_W).fill('0'))
+  const put = (x: number, y: number, c: string, hi = false) => {
+    if (y < 0 || y >= CNN_H || x < 0 || x >= CNN_W) return
+    g[y][x] = c
+    if (hi) m[y][x] = '1'
   }
-  return { lines: pad(lines), mask: pad(mask).map((l) => l.replace(/ /g, '0')) }
+  // A box with an empty inside, drawn over whatever is behind it.
+  const box = (x: number, y: number, iw: number, ih: number, hi = false) => {
+    for (let j = 0; j <= ih + 1; j++) {
+      for (let i = 0; i <= iw + 1; i++) {
+        const edgeX = i === 0 || i === iw + 1
+        const edgeY = j === 0 || j === ih + 1
+        const c = edgeX && edgeY ? (j === 0 ? '.' : "'") : edgeY ? '-' : edgeX ? '|' : ' '
+        put(x + i, y + j, c, hi && c !== ' ')
+      }
+    }
+  }
+  const t = tick % CNN_LOOP
+  const scanning = t < KERNEL_STEPS * 2
+  const k = Math.min(KERNEL_STEPS - 1, Math.floor(t / 2))
+  const kx = k % 3
+  const ky = Math.floor(k / 3)
+
+  box(0, 0, 9, 5)
+  for (let y = 0; y < 5; y++) {
+    for (let x = 0; x < 5; x++) {
+      put(1 + x * 2, 1 + y, ch(IMG[y][x]), scanning && x >= kx && x < kx + 3 && y >= ky && y < ky + 3)
+    }
+  }
+  // first layer: three feature maps, the front one filling in as the kernel moves
+  for (let d = 2; d >= 0; d--) box(13 + d * 2, 2 - d, 5, 3, t >= 18 && t < 24)
+  for (let y = 0; y < 3; y++) {
+    for (let x = 0; x < 3; x++) {
+      const idx = y * 3 + x
+      if (!scanning || idx <= k) put(14 + x * 2, 3 + y, ch(CONV[y][x]), scanning && idx === k)
+    }
+  }
+  // second layer: four smaller maps
+  for (let d = 3; d >= 0; d--) box(27 + d * 2, 3 - d, 3, 2, t >= 22 && t < 28)
+  if (t >= 22) {
+    put(28, 4, '+')
+    put(29, 4, '#')
+    put(30, 4, '+')
+    put(29, 5, '+')
+  }
+  for (const y of [0, 2, 4]) put(41, y, 'o', t >= 26 && t < 34)
+  'tumour'.split('').forEach((c, i) => put(38 + i, 6, c, t >= 30))
+  return { lines: g.map((r) => r.join('')), mask: m.map((r) => r.join('')) }
 }
 
 const REVIEW = pad([
@@ -188,7 +193,7 @@ function cloud(tick: number): IconFrame {
 /** `ms` is the time per frame; `still` is the frame shown under reduced motion. */
 export const ICONS: Record<IconName, { frame: (tick: number) => IconFrame; ms: number; still: number }> = {
   brain: { frame: brain, ms: 90, still: 0 },
-  cnn: { frame: cnn, ms: 160, still: OUT * OUT + 1 },
+  cnn: { frame: cnn, ms: 150, still: CNN_LOOP - 6 },
   review: { frame: review, ms: 140, still: 34 },
   cloud: { frame: cloud, ms: 120, still: 6 },
 }
