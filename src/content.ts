@@ -37,9 +37,11 @@ export type Link = { label: string; href: string }
 
 export const site = {
   name: 'Evert',
-  /** Used in the copyright line in the footer. */
+  /** Used in the page title and the copyright line in the footer. */
   fullName: 'Evert de Man',
-  /** Used in the page title: "<name> — <role>" */
+  /** The live address, with a trailing slash; share previews need absolute links. */
+  url: 'https://evertdeman.github.io/',
+  /** Used in the page title: "<fullName> — <role>" */
   role: 'Senior full-stack engineer',
   greeting: 'Hi, I’m Evert.',
   intro:

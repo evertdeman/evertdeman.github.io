@@ -6,12 +6,13 @@ import { site } from './src/content.ts'
 const escapeHtml = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
-/** Fills the page title and description in index.html from src/content.ts. */
+/** Fills the page title, description and share links in index.html from src/content.ts. */
 const siteMeta = (): Plugin => ({
   name: 'site-meta',
   transformIndexHtml: (html) =>
     html
-      .replaceAll('%SITE_TITLE%', escapeHtml(`${site.name} — ${site.role}`))
+      .replaceAll('%SITE_TITLE%', escapeHtml(`${site.fullName} — ${site.role}`))
+      .replaceAll('%SITE_URL%', escapeHtml(site.url))
       .replaceAll('%SITE_DESCRIPTION%', escapeHtml(site.intro)),
 })
 

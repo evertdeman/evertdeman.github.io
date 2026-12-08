@@ -25,7 +25,7 @@ Almost everything personal lives in **`src/content.ts`**: name, intro, CV entrie
 - **Hero animation:** `site.heroScene` picks the ASCII scene: `flow` (default), `topo`, `orb`, `terrain` or `wave`. `site.asciiSpeed` scales the speed.
 - **Chromatic aberration:** the only colour on the site, at a steady medium strength everywhere. On the ASCII backgrounds it widens briefly while the pointer moves. The UI utilities are `ca-text`, `ca-box` and `ca-line` in `src/index.css`.
 - **Colours:** all tokens are CSS variables at the top of `src/index.css`, one block for light and one for dark. The palette is deliberately greyscale; `--ca-r` and `--ca-b` are the two aberration colours.
-- **Title and description:** filled into `index.html` at build time from `site.name`, `site.role` and `site.intro`.
+- **Title, description and share preview:** filled into `index.html` at build time from `site.fullName`, `site.role`, `site.intro` and `site.url`. The preview image for social media is `public/og.jpg` (1200×630); the tab icon is `public/favicon.svg`, with `public/apple-touch-icon.png` for iOS home screens.
 
 ## How it's put together
 
