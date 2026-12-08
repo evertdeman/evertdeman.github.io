@@ -1,6 +1,6 @@
 # evertdeman.github.io
 
-My personal site, live at <https://evertdeman.github.io>: one page of four full-screen sections (welcome, CV, projects, contact) that snap as you scroll, with an animated ASCII background that reacts to the cursor.
+My personal site, live at <https://evertdeman.github.io>: one page of five full-screen sections (welcome, CV, projects, photos, contact) that snap as you scroll, with an animated ASCII background that reacts to the cursor.
 
 Built with React, TypeScript, Vite and Tailwind CSS v4. No UI library, no runtime dependencies beyond React and self-hosted fonts.
 
@@ -33,7 +33,7 @@ src/
   content.ts            ← your details
   index.css             ← theme tokens (light + dark), scroll snapping
   App.tsx               ← header, section dots, the four sections
-  sections/             ← Hero, CV, Projects, Contact
+  sections/             ← Hero, CV, Projects, Photos, Contact
   components/
     AsciiCanvas.tsx     ← canvas renderer: glyph atlas, pointer pull, click sweep, aberration, theme
     AsciiThumb.tsx      ← animated ASCII pattern on project cards

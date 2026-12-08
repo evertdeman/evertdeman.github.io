@@ -39,7 +39,7 @@ export const site = {
   name: 'Evert',
   /** Used in the page title: "<name> — <role>" */
   role: 'Senior full-stack engineer',
-  greeting: "Hi, I'm Evert.",
+  greeting: 'Hi, I’m Evert.',
   intro:
     'Senior full-stack engineer. I like building the whole thing: the architecture, backend and database, the frontend, and the interface design too.',
   /** Status pill above your name. Set to null to hide it. */
