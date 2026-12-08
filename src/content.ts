@@ -208,7 +208,7 @@ export const photography = {
     },
     {
       slug: 'puddle',
-      place: '[Place]',
+      place: 'Glasgow',
       alt: 'A blue corner newsagent reflected in a large puddle on a wet street, a passer-by blurred in the foreground',
       camera: 'X-T2 · XC 35mm',
     },
