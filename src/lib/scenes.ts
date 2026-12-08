@@ -246,14 +246,31 @@ export const terrain = scene({
   },
 })
 
-/** A rolling ASCII swell, densest at the bottom. */
+/**
+ * A rolling ASCII swell, densest at the bottom. The wave fills the bottom half of its canvas; the top half is headroom for
+ * a crest that rises toward the pointer, higher the closer the pointer gets.
+ */
+const crest = { lift: 0, x: 0, t: 0 }
 export const wave = scene({
-  cell(c, f, _p, out) {
+  prepare(f) {
+    const rest = (f.rows - f.rows * 0.5 * 0.55) * f.ch
+    const gap = rest - f.my
+    const target = f.me * (24 + Math.max(0, gap) * 0.85 * Math.exp(-((gap / 380) ** 2)))
+    const k = 1 - Math.exp(-Math.min(0.1, Math.max(0, f.t - crest.t)) * 5)
+    crest.t = f.t
+    crest.lift += (target - crest.lift) * k
+    crest.x += (f.mx - crest.x) * (f.me > 0.5 ? k * 2 : 1)
+    return { lift: crest.lift / f.ch, x: crest.x, s2: 2 * (60 + crest.lift * 0.4) ** 2 }
+  },
+  cell(c, f, p, out) {
     const { i, j } = c
     const { t, rows } = f
-    const fade = Math.pow(j / Math.max(1, rows - 1), 1.4)
+    const span = rows * 0.5
     const swell = Math.sin(i * 0.045 - t * 0.6) * 2.2 + Math.sin(i * 0.11 + t * 0.9) * 0.9
-    const h = (j - (rows * 0.45 + swell)) / rows
+    const dx = c.x - p.x
+    const line = rows - span * 0.55 + swell - p.lift * Math.exp(-(dx * dx) / p.s2)
+    const h = (j - line) / span
+    const fade = Math.pow(Math.min(1, Math.max(0, h + 0.45)), 1.4)
     const n = 0.5 + 0.5 * Math.sin(i * 0.09 + j * 0.4 - t * 0.8 + Math.sin(i * 0.03 + t * 0.4) * 2)
     const val = Math.max(0, Math.min(0.999, (h * 2.2 + 0.25) * fade + n * 0.25 * fade))
     out.ci = (val * 10) | 0

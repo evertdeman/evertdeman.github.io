@@ -41,7 +41,7 @@ export function CV() {
     <section
       id="cv"
       aria-labelledby="cv-title"
-      className="flex min-h-dvh snap-start snap-always flex-col gap-12 px-6 pt-28 pb-12 md:pr-30 md:pl-14 md:pt-32"
+      className="flex min-h-dvh snap-start snap-always flex-col gap-12 px-6 pt-28 pb-8 md:pr-30 md:pl-14 md:pt-32"
     >
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div className="flex max-w-[640px] flex-col gap-4">

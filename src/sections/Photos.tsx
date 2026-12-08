@@ -70,7 +70,7 @@ function Tile({ photo, onOpen }: { photo: Photo; onOpen: () => void }) {
         <span className="font-sans text-xs font-medium text-fg">{photo.place}</span>
         {/* phone tiles are too small for the details; the enlarged view shows them */}
         <span className="hidden text-muted sm:block">{photo.camera}</span>
-        <span className="hidden text-muted sm:block">{photo.settings}</span>
+        {photo.settings && <span className="hidden text-muted sm:block">{photo.settings}</span>}
       </span>
     </div>
   )
@@ -112,9 +112,7 @@ function Lightbox({ index, onChange }: { index: number | null; onChange: (i: num
             className="block max-h-[82dvh] w-auto max-w-[min(92vw,1600px)] rounded-lg"
           />
           <figcaption className="flex w-full items-center justify-between gap-4 font-mono text-xs text-muted">
-            <span>
-              {photo.place} · {photo.camera} · {photo.settings}
-            </span>
+            <span>{[photo.place, photo.camera, photo.settings].filter(Boolean).join(' · ')}</span>
             <span className="flex gap-1">
               <button
                 type="button"

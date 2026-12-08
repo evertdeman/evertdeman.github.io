@@ -21,6 +21,7 @@ Almost everything personal lives in **`src/content.ts`**: name, intro, CV entrie
 
 - **CV:** `cv.stages` groups the steps, e.g. studies and then one per employer; on wide screens they sit side by side and the last step is highlighted as the current one. Each step picks a small ASCII animation from `src/lib/asciiIcons.ts`: `brain`, `cnn`, `review` or `cloud`.
 - **CV download:** put the PDF in `public/` (e.g. `public/cv.pdf`) and set `cv.file = 'cv.pdf'`. With `null` the button is hidden.
+- **Contact:** `contact.eyebrow` is the small line above the heading; phones show only its `place`. The portrait is `public/portrait-480.webp` and `portrait-960.webp`, cropped to 4:5; it shows in black and white and turns to colour on hover. The wave at the bottom rises toward the pointer.
 - **Hero animation:** `site.heroScene` picks the ASCII scene: `flow` (default), `topo`, `orb`, `terrain` or `wave`. `site.asciiSpeed` scales the speed.
 - **Chromatic aberration:** the only colour on the site, at a steady medium strength everywhere. On the ASCII backgrounds it widens briefly while the pointer moves. The UI utilities are `ca-text`, `ca-box` and `ca-line` in `src/index.css`.
 - **Colours:** all tokens are CSS variables at the top of `src/index.css`, one block for light and one for dark. The palette is deliberately greyscale; `--ca-r` and `--ca-b` are the two aberration colours.
@@ -32,7 +33,7 @@ Almost everything personal lives in **`src/content.ts`**: name, intro, CV entrie
 src/
   content.ts            ← your details
   index.css             ← theme tokens (light + dark), scroll snapping
-  App.tsx               ← header, section dots, the four sections
+  App.tsx               ← header, section dots, the five sections
   sections/             ← Hero, CV, Projects, Photos, Contact
   components/
     AsciiCanvas.tsx     ← canvas renderer: glyph atlas, pointer pull, click sweep, aberration, theme

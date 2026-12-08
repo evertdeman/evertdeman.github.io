@@ -37,13 +37,15 @@ export type Link = { label: string; href: string }
 
 export const site = {
   name: 'Evert',
+  /** Used in the copyright line in the footer. */
+  fullName: 'Evert de Man',
   /** Used in the page title: "<name> — <role>" */
   role: 'Senior full-stack engineer',
   greeting: 'Hi, I’m Evert.',
   intro:
-    'Senior full-stack engineer. I like building the whole thing: the architecture, backend and database, the frontend, and the interface design too.',
+    'Senior full-stack engineer with 5+ years in medical device software. I build products from the database to the last pixel, and I usually end up designing them too.',
   /** Status pill above your name. Set to null to hide it. */
-  availability: 'open to work' as string | null,
+  availability: 'open to work in the Netherlands' as string | null,
   /** ASCII background on the welcome screen. */
   heroScene: 'flow' as SceneName,
   /** Animation speed multiplier for the ASCII backgrounds. */
@@ -74,10 +76,10 @@ export const cv = {
       label: 'studies',
       steps: [
         {
-          title: 'Studying the brain',
+          title: 'Neuroscience',
           meta: 'Amsterdam → Berlin',
           description:
-            'BSc Psychobiology in Amsterdam, then an MSc in Computational Neuroscience at TU and HU Berlin. My thesis at Charité, predicting alcohol use from adolescent brain MRI, was graded 1.0 and became a paper in eLife.',
+            'I studied psychobiology in Amsterdam and then computational neuroscience in Berlin. For my thesis at Charité I trained a model to spot alcohol use in teenagers’ brain scans. It got the highest possible grade and grew into a paper in eLife.',
           icon: 'brain',
           stack: ['python', 'scikit-learn', 'mri'],
           link: {
@@ -92,18 +94,19 @@ export const cv = {
       period: '2021 — now',
       steps: [
         {
-          title: 'ML intern → software developer',
+          // non-breaking space keeps the arrow on the same line as "software"
+          title: 'Machine learning →\u00a0software',
           meta: '2021 — 2024',
           description:
-            'Started on the deep learning models behind mediaire’s brain MRI products and owned tumour segmentation. Then built containerised services in the core AI pipeline, from DICOM intake to the finished results.',
+            'I joined as an ML intern and soon owned tumour segmentation, from training the model to talking to everyone who had an opinion about it. Then I built the services that carry DICOM scans through our AI pipeline.',
           icon: 'cnn',
           stack: ['pytorch', 'python', 'docker', 'bash'],
         },
         {
-          title: 'Full-stack engineer',
+          title: 'Full-stack',
           meta: '2024 — 2026',
           description:
-            'React frontends where customers review AI results and send them on to clinical systems such as RIS and PACS, while still working on the pipeline’s backend.',
+            'I moved back up the stack and built the React frontends where customers check what the AI found and send it on to RIS and PACS, the hospital systems where it all ends up. I kept one foot in the backend.',
           icon: 'review',
           stack: ['react', 'typescript', 'python'],
         },
@@ -111,7 +114,7 @@ export const cv = {
           title: 'Senior software engineer',
           meta: '2026 — now',
           description:
-            'Leading the client portal for md-suite cloud from the first decision: the stack, AWS with Terraform, the FastAPI backend, the React frontend and its design.',
+            'I’m building the client portal for our new cloud product from scratch. I chose the stack, set up AWS with Terraform and wrote the FastAPI backend and React frontend. I designed the screens too, because I can’t help myself.',
           icon: 'cloud',
           stack: ['aws', 'terraform', 'fastapi', 'postgresql', 'react'],
           link: { label: 'md-suite', href: 'https://mediaire.ai/en/md-suite/' },
@@ -152,12 +155,13 @@ export type Photo = {
   /** Shown in the photo's corner and in the enlarged view: place, camera and lens, then exposure. */
   place: string
   camera: string
-  settings: string
+  /** Exposure, or anything else worth saying; leave out if unknown. */
+  settings?: string
 }
 
 export const photography = {
   intro: 'Away from the screen I’m usually out with a camera. A few photos I’m happy with:',
-  gear: ['Fujifilm X-T2', 'XC 35mm f/2', 'XF 16mm f/2.8 R WR', 'iPhone 11'],
+  gear: ['Fujifilm X-T2', 'XC 35mm f/2', 'XF 16mm f/2.8 R WR', 'Nikon F-801s', 'Nikkor 50mm', 'iPhone 11'],
   /** Shown in this order over two rows, split so both rows are about equally tall. */
   photos: [
     {
@@ -197,17 +201,16 @@ export const photography = {
     },
     {
       slug: 'street-food',
-      place: '[Place]',
+      place: 'Taipei',
       alt: 'People eating on wooden benches at a row of street food stalls under hand-painted signs',
-      camera: '[Camera · lens]',
-      settings: '[Settings]',
+      camera: 'F-801s · Nikkor 50mm',
+      settings: '35mm film',
     },
     {
       slug: 'puddle',
       place: '[Place]',
       alt: 'A blue corner newsagent reflected in a large puddle on a wet street, a passer-by blurred in the foreground',
-      camera: '[Camera · lens]',
-      settings: '[Settings]',
+      camera: 'X-T2 · XC 35mm',
     },
   ] satisfies Photo[],
 }
@@ -215,6 +218,9 @@ export const photography = {
 export const contact = {
   /** The big heading; the last word gets the stronger red and blue split. */
   heading: { text: 'I’m open to', lastWord: 'work.' },
+  /** Small line above the heading, after a green dot. Phones show only the place. */
+  eyebrow: { place: 'Berlin → Amsterdam', role: 'senior full-stack engineer' },
+  intro: 'Feel free to say hi.',
   /**
    * Your email as [name, domain, ending], for name@domain.ending, each piece written
    * backwards. The address never appears whole in the repo or on the page; it's only put
