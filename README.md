@@ -19,9 +19,10 @@ pnpm format       # Prettier
 
 Almost everything personal lives in **`src/content.ts`**: name, intro, CV entries, stack, projects, email and links. Anything in `[brackets]` is a placeholder.
 
+- **CV:** `cv.stages` groups the steps, e.g. studies and then one per employer; on wide screens they sit side by side and the last step is highlighted as the current one. Each step picks a small ASCII animation from `src/lib/asciiIcons.ts`: `brain`, `cnn`, `review` or `cloud`.
 - **CV download:** put the PDF in `public/` (e.g. `public/cv.pdf`) and set `cv.file = 'cv.pdf'`. With `null` the button is hidden.
 - **Hero animation:** `site.heroScene` picks the ASCII scene: `flow` (default), `topo`, `orb`, `terrain` or `wave`. `site.asciiSpeed` scales the speed.
-- **Chromatic aberration:** the only colour on the site. It sits at a steady medium everywhere except the welcome screen, where it cycles (half strength → max → black and white → back) and the heading and scroll button follow along. `site.chromaPeriod` sets how long one cycle takes. The UI utilities are `ca-text`, `ca-box` and `ca-line` in `src/index.css`.
+- **Chromatic aberration:** the only colour on the site, at a steady medium strength everywhere. On the ASCII backgrounds it widens briefly while the pointer moves. The UI utilities are `ca-text`, `ca-box` and `ca-line` in `src/index.css`.
 - **Colours:** all tokens are CSS variables at the top of `src/index.css`, one block for light and one for dark. The palette is deliberately greyscale; `--ca-r` and `--ca-b` are the two aberration colours.
 - **Title and description:** filled into `index.html` at build time from `site.name`, `site.role` and `site.intro`.
 
@@ -36,14 +37,16 @@ src/
   components/
     AsciiCanvas.tsx     ← canvas renderer: glyph atlas, pointer pull, click sweep, aberration, theme
     AsciiThumb.tsx      ← animated ASCII pattern on project cards
-    Header.tsx, SectionDots.tsx, ThemeToggle.tsx, SectionLabel.tsx
+    AsciiIcon.tsx       ← the small animations on the CV
+    Header.tsx, SectionDots.tsx, ThemeToggle.tsx
   lib/
     scenes.ts           ← the ASCII scenes (add your own here)
+    asciiIcons.ts       ← frames for the CV animations
     sections.ts         ← section list + active-section hook
     theme.ts            ← light/dark toggle, saved to localStorage
 ```
 
-Performance notes: the canvas caps the number of character cells (cells get bigger on very large screens), draws glyphs from a pre-rendered atlas instead of calling `fillText` per character, stops drawing when it's off-screen or the tab is hidden, and slows to a crawl for `prefers-reduced-motion` (the aberration cycle too).
+Performance notes: the canvas caps the number of character cells (cells get bigger on very large screens), draws glyphs from a pre-rendered atlas instead of calling `fillText` per character, stops drawing when it's off-screen or the tab is hidden, and slows to a crawl for `prefers-reduced-motion`.
 
 ### Adding a scene
 

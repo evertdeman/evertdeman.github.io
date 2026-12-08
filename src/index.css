@@ -19,10 +19,7 @@
   --font-display: 'Newsreader Variable', ui-serif, Georgia, serif;
 }
 
-/*
- * Chromatic aberration for UI details. --ca-amount (0–1) stays at its default
- * except inside the hero, where the cycling canvas sets it on the section.
- */
+/* Chromatic aberration for UI details. --ca-amount (0–1) sets the strength everywhere. */
 @property --ca-amount {
   syntax: '<number>';
   inherits: true;

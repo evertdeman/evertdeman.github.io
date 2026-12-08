@@ -11,7 +11,7 @@ export function Hero() {
       <AsciiCanvas
         scene={site.heroScene}
         speed={site.asciiSpeed}
-        chroma="cycle"
+        chroma
         className="absolute inset-0 block h-full w-full"
       />
       <div

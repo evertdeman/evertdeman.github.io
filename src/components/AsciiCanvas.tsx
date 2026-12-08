@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react'
-import { site } from '../content'
 import { GLYPHS, scenes, type Cell, type Frame, type Out, type Scene, type SceneName } from '../lib/scenes'
 
 type Props = {
@@ -11,15 +10,11 @@ type Props = {
   maxCells?: number
   className?: string
   /**
-   * Chromatic aberration on the edges of the shapes. The drawing itself stays
+   * Chromatic aberration on the edges of the shapes, at a steady medium amount
+   * that briefly widens while the pointer moves. The drawing itself stays
    * monochrome: color only comes from the split R/G/B channels.
-   * - 'static': a steady medium amount.
-   * - 'cycle': starts at medium, peaks a quarter of `site.chromaPeriod` later,
-   *   fades to plain black and white and comes back; pointer movement speeds it
-   *   up. Exposed to the parent element as --ca-amount, so the UI details
-   *   around the canvas (ca-text, ca-box…) split in step.
    */
-  chroma?: 'static' | 'cycle'
+  chroma?: boolean
 }
 
 const BASE_CW = 10
@@ -27,8 +22,8 @@ const BASE_CH = 18
 const BASE_FONT = 13
 const FONT = '"JetBrains Mono Variable", ui-monospace, monospace'
 const MAX_SHIFT = 11
-/** Matches the --ca-amount default in index.css. */
-const STATIC_AMOUNT = 0.5
+/** Matches --ca-amount in index.css. */
+const AMOUNT = 0.5
 /** Animation speed factor under prefers-reduced-motion. */
 const REDUCED_SPEED = 0.15
 const LEVEL_WEIGHT = [0.25, 0.45, 0.7, 1, 1]
@@ -193,10 +188,7 @@ export function AsciiCanvas({ scene, speed = 1, ripples = true, maxCells = 12000
     const out: Out = { ci: 0, lvl: 0 }
     const split: number[] = []
     let simT = 0
-    let cycleT = 0
-    let sinceWrite = Infinity
     let last = performance.now()
-    const host = canvas.parentElement
 
     const draw = (now: number) => {
       const dt = Math.min(0.1, (now - last) / 1000)
@@ -207,17 +199,7 @@ export function AsciiCanvas({ scene, speed = 1, ripples = true, maxCells = 12000
       const mx = pointer.x - rect.left
       const my = pointer.y - rect.top
       ease += ((pointer.in && within(pointer.x, pointer.y) ? 1 : 0) - ease) * (1 - Math.pow(0.94, dt * 60))
-      let amount = chroma === 'static' ? STATIC_AMOUNT : 0
-      if (chroma === 'cycle') {
-        cycleT += dt * slow * (1 + energy * 2)
-        amount = 0.5 + 0.5 * Math.sin((2 * Math.PI * cycleT) / site.chromaPeriod)
-        // ~10 Hz is plenty for CSS and spares a style recalc every frame
-        sinceWrite += dt
-        if (host && sinceWrite >= 0.1) {
-          sinceWrite = 0
-          host.style.setProperty('--ca-amount', amount.toFixed(3))
-        }
-      }
+      const amount = chroma ? AMOUNT : 0
       energy *= Math.pow(0.97, dt * 60)
       const nowS = now / 1000
       while (rips.length && nowS - rips[0].t > RING_LIFE + REFILL + 0.1) rips.shift()
@@ -354,7 +336,6 @@ export function AsciiCanvas({ scene, speed = 1, ripples = true, maxCells = 12000
 
     return () => {
       disposed = true
-      host?.style.removeProperty('--ca-amount')
       cancelAnimationFrame(raf)
       ro.disconnect()
       io.disconnect()

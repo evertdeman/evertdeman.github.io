@@ -1,6 +1,6 @@
 """Prepare photos for the photography section.
 
-For each photo this writes two WebP sizes to public/photos/ with all metadata
+For each photo this writes three WebP sizes to public/photos/ with all metadata
 (including GPS) stripped, and its aspect ratio to src/lib/photoAspects.ts so
 the page can lay the photos out before they load.
 
@@ -18,7 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / 'public' / 'photos'
 ASPECT_FILE = ROOT / 'src' / 'lib' / 'photoAspects.ts'
-WIDTHS = (800, 1600)
+WIDTHS = (400, 800, 1600)
 
 
 def probe_size(path: Path) -> tuple[int, int]:

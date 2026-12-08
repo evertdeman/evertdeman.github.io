@@ -46,7 +46,6 @@ function FeaturedCard({ project, index, on, setHovered }: CardProps) {
         <AsciiThumb index={1} active={on} rows={15} cols={120} />
       )}
       <div className="flex flex-col justify-center gap-3">
-        <span className="ca-text font-mono text-xs text-fg [--ca-scale:0.6]">featured</span>
         <h3 className="m-0 text-[clamp(32px,4vw,44px)] leading-none font-medium tracking-[-0.025em]">{project.name}</h3>
         <p className="m-0 max-w-[480px] text-base leading-relaxed text-muted md:text-[17px]">{project.description}</p>
         <p className="m-0 font-mono text-xs text-muted">{project.tags.join(' · ')}</p>

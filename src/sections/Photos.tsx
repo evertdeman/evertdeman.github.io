@@ -2,7 +2,9 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from 're
 import { photography, type Photo } from '../content'
 import { PHOTO_ASPECTS } from '../lib/photoAspects'
 
-const url = (slug: string, width: 800 | 1600) => `${import.meta.env.BASE_URL}photos/${slug}-${width}.webp`
+const WIDTHS = [400, 800, 1600] as const
+const url = (slug: string, width: (typeof WIDTHS)[number]) => `${import.meta.env.BASE_URL}photos/${slug}-${width}.webp`
+const srcSet = (slug: string) => WIDTHS.map((w) => `${url(slug, w)} ${w}w`).join(', ')
 const aspectOf = (slug: string) => {
   if (!(slug in PHOTO_ASPECTS) && import.meta.env.DEV) {
     console.warn(`No aspect ratio for photo "${slug}": run scripts/prepare_photos.py for it.`)
@@ -20,6 +22,17 @@ const splitAt =
     ? photos.length
     : sums.reduce((best, s, i) => (i > 0 && Math.abs(total - 2 * s) < Math.abs(total - 2 * sums[best]) ? i : best), 1)
 const rows = [photos.slice(0, splitAt), photos.slice(splitAt)].filter((r) => r.length > 0)
+
+/**
+ * Rendered width of each tile, so the browser fetches the smallest file that's still sharp.
+ * Phones: half the screen minus padding. From sm up: the tile's share of its row, which spans
+ * the screen minus the section's side padding (48px, or 176px from md up).
+ */
+const sizesOf = (photo: Photo) => {
+  const row = rows.find((r) => r.includes(photo)) ?? [photo]
+  const share = (aspectOf(photo.slug) / row.reduce((t, p) => t + aspectOf(p.slug), 0)).toFixed(3)
+  return `(min-width: 768px) calc((100vw - 176px) * ${share}), (min-width: 640px) calc((100vw - 48px) * ${share}), calc(50vw - 28px)`
+}
 
 /** One photo tile, uncropped, with place and settings in the corner. */
 function Tile({ photo, onOpen }: { photo: Photo; onOpen: () => void }) {
@@ -44,8 +57,8 @@ function Tile({ photo, onOpen }: { photo: Photo; onOpen: () => void }) {
         <img
           ref={imgRef}
           src={url(photo.slug, 800)}
-          srcSet={`${url(photo.slug, 800)} 800w, ${url(photo.slug, 1600)} 1600w`}
-          sizes="(min-width: 640px) 30vw, 50vw"
+          srcSet={srcSet(photo.slug)}
+          sizes={sizesOf(photo)}
           alt={photo.alt}
           loading="lazy"
           decoding="async"
@@ -93,6 +106,8 @@ function Lightbox({ index, onChange }: { index: number | null; onChange: (i: num
         <figure className="m-0 flex flex-col items-center gap-3 p-4">
           <img
             src={url(photo.slug, 1600)}
+            srcSet={srcSet(photo.slug)}
+            sizes="min(92vw, 1600px)"
             alt={photo.alt}
             className="block max-h-[82dvh] w-auto max-w-[min(92vw,1600px)] rounded-lg"
           />

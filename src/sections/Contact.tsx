@@ -11,11 +11,14 @@ export function Contact() {
   }, [copied])
 
   const copy = async () => {
+    const [name, domain, ending] = contact.emailParts.map((p) => [...p].reverse().join(''))
+    const email = `${name}@${domain}.${ending}`
     try {
-      await navigator.clipboard.writeText(contact.email)
+      await navigator.clipboard.writeText(email)
       setCopied(true)
     } catch {
-      /* clipboard blocked: the mailto link still works */
+      // clipboard blocked: open the mail app instead
+      window.location.href = `mailto:${email}`
     }
   }
 
@@ -30,7 +33,7 @@ export function Contact() {
         speed={site.asciiSpeed}
         ripples={false}
         maxCells={4000}
-        chroma="static"
+        chroma
         className="absolute bottom-0 left-0 block h-[280px] w-full"
       />
 
@@ -39,46 +42,45 @@ export function Contact() {
           id="contact-title"
           className="ca-text m-0 font-display [--ca-scale:0.7] text-[clamp(56px,9vw,120px)] leading-[0.92] font-light tracking-[-0.025em]"
         >
-          Let's build
-          <br />
-          something <span className="ca-smear [--ca-scale:1.6]">good.</span>
+          Get in <span className="ca-smear [--ca-scale:1.6]">touch.</span>
         </h2>
-        <div className="mt-5 flex flex-wrap items-center gap-4">
-          <a
-            href={`mailto:${contact.email}`}
-            className="text-[clamp(22px,3vw,34px)] tracking-[-0.02em] text-fg underline decoration-fg decoration-2 underline-offset-8 hover:ca-text hover:ca-boost"
-          >
-            {contact.email}
-          </a>
+        <div className="mt-5 flex flex-wrap items-center gap-2 font-mono text-[13px]">
           <button
             type="button"
             onClick={copy}
-            className={`h-11 cursor-pointer rounded-full border border-line bg-bg px-4 font-mono text-[13px] transition-colors hover:border-dim ${copied ? 'ca-text ca-boost text-fg' : 'text-fg'}`}
+            className={`flex h-11 min-w-[164px] cursor-pointer items-center justify-center gap-2 rounded-full bg-fg px-5 text-bg transition-opacity hover:opacity-85 ${copied ? 'ca-box' : ''}`}
           >
-            <span aria-live="polite">{copied ? 'copied' : 'copy'}</span>
+            <span aria-live="polite">{copied ? 'email copied ✓' : 'copy my email'}</span>
           </button>
+          <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
+            {contact.links.map((l) => (
+              <li key={l.label}>
+                <a
+                  href={l.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex h-11 items-center gap-2 rounded-full border border-line bg-bg px-4 text-fg transition-colors hover:border-dim"
+                >
+                  {l.label} <span className="ca-text">↗</span>
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
-        <ul className="m-0 flex list-none flex-wrap gap-2 p-0 font-mono text-[13px]">
-          {contact.links.map((l) => (
-            <li key={l.label}>
-              <a
-                href={l.href}
-                target="_blank"
-                rel="noreferrer"
-                className="flex h-11 items-center gap-2 rounded-full border border-line bg-bg px-4 text-fg transition-colors hover:border-dim"
-              >
-                {l.label} <span className="ca-text">↗</span>
-              </a>
-            </li>
-          ))}
-        </ul>
       </div>
 
       <footer className="absolute inset-x-6 bottom-8 flex justify-between gap-6 font-mono text-xs text-muted md:right-30 md:left-14">
         <span className="-ml-2 bg-bg px-2 py-1">
           © {new Date().getFullYear()} {site.name}
         </span>
-        <span className="hidden bg-bg px-2 py-1 sm:inline">hand-built · hosted on github pages</span>
+        <a
+          href={contact.source}
+          target="_blank"
+          rel="noreferrer"
+          className="hidden bg-bg px-2 py-1 hover:text-fg sm:inline"
+        >
+          react + vite · source on github <span className="ca-text">↗</span>
+        </a>
       </footer>
     </section>
   )
