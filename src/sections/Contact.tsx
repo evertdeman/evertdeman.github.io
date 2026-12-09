@@ -99,15 +99,17 @@ export function Contact() {
             </ul>
           </div>
         </div>
-        <img
-          src={`${base}portrait-480.webp`}
-          srcSet={`${base}portrait-480.webp 480w, ${base}portrait-960.webp 960w`}
-          sizes="(min-width: 768px) min(42vh, 448px), 116px"
-          width={448}
-          height={560}
-          alt={site.fullName}
-          className="order-first aspect-[4/5] h-36 w-auto rounded-xl border border-line object-cover md:order-none md:mr-12 md:h-[clamp(260px,52dvh,560px)]"
-        />
+        <div className="group order-first aspect-[4/5] h-36 justify-self-start overflow-hidden rounded-xl border border-line md:order-none md:mr-12 md:h-[clamp(260px,52dvh,560px)]">
+          <img
+            src={`${base}portrait-480.webp`}
+            srcSet={`${base}portrait-480.webp 480w, ${base}portrait-960.webp 960w`}
+            sizes="(min-width: 768px) min(42vh, 448px), 116px"
+            width={448}
+            height={560}
+            alt={site.fullName}
+            className="block size-full object-cover transition-transform duration-700 group-hover:scale-[1.02]"
+          />
+        </div>
       </div>
 
       <footer className="absolute inset-x-6 bottom-8 flex justify-between gap-6 font-mono text-xs text-muted md:right-30 md:left-14">
