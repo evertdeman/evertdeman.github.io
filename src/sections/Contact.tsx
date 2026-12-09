@@ -106,7 +106,7 @@ export function Contact() {
           width={448}
           height={560}
           alt={site.fullName}
-          className="order-first aspect-[4/5] h-36 w-auto rounded-xl border border-line object-cover grayscale transition-[filter] duration-500 hover:grayscale-0 md:order-none md:mr-12 md:h-[clamp(260px,52dvh,560px)]"
+          className="order-first aspect-[4/5] h-36 w-auto rounded-xl border border-line object-cover md:order-none md:mr-12 md:h-[clamp(260px,52dvh,560px)]"
         />
       </div>
 
